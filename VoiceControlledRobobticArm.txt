@@ -1,0 +1,107 @@
+#include <BluetoothSerial.h>
+#include <ESP32Servo.h>
+
+// Bluetooth Serial object
+BluetoothSerial SerialBT;
+
+// Servo pins
+const int basePin = 18;
+const int shoulderPin = 19;
+const int elbowPin = 21;
+const int wristRotatePin = 22;
+const int wristUpDownPin = 23;
+const int gripperPin = 25;
+
+// Servo objects
+Servo baseServo, shoulderServo, elbowServo, wristRotateServo, wristUpDownServo, gripperServo;
+
+void setup() {
+  // Initialize Serial Monitor
+  Serial.begin(115200);
+
+  // Initialize Bluetooth Serial
+  SerialBT.begin("ESP32_RobotArm"); // Name of the Bluetooth device
+  Serial.println("Bluetooth started! Waiting for pairing...");
+
+  // Attach servos to pins and initialize
+  baseServo.attach(basePin);
+  shoulderServo.attach(shoulderPin);
+  elbowServo.attach(elbowPin);
+  wristRotateServo.attach(wristRotatePin);
+  wristUpDownServo.attach(wristUpDownPin);
+  gripperServo.attach(gripperPin);
+
+  // Set initial positions of the servos to 90 degrees
+  baseServo.write(90);
+  shoulderServo.write(90);
+  elbowServo.write(90);
+  wristRotateServo.write(90);
+  wristUpDownServo.write(90);
+  gripperServo.write(90);
+
+  Serial.println("All servos initialized to 90 degrees.");
+}
+
+void loop() {
+  // Check if data is available from Bluetooth serial
+  if (SerialBT.available()) {
+    String input = SerialBT.readStringUntil('\n'); // Read input until newline
+    input.trim();  // Clean up input string (remove extra spaces)
+
+    // Print the received command to the Serial Monitor
+    Serial.println("Received: " + input);
+
+    // Handle voice commands to control the robotic arm
+    if (input.equalsIgnoreCase("base up")) {
+      baseServo.write(45);  // Move base servo up (adjust angle as needed)
+      Serial.println("Base servo moved up.");
+    }
+    else if (input.equalsIgnoreCase("base down")) {
+      baseServo.write(135);  // Move base servo down (adjust angle as needed)
+      Serial.println("Base servo moved down.");
+    }
+    else if (input.equalsIgnoreCase("shoulder up")) {
+      shoulderServo.write(45);  // Move shoulder servo up (adjust angle as needed)
+      Serial.println("Shoulder servo moved up.");
+    }
+    else if (input.equalsIgnoreCase("shoulder down")) {
+      shoulderServo.write(135);  // Move shoulder servo down (adjust angle as needed)
+      Serial.println("Shoulder servo moved down.");
+    }
+    else if (input.equalsIgnoreCase("elbow up")) {
+      elbowServo.write(45);  // Move elbow servo up (adjust angle as needed)
+      Serial.println("Elbow servo moved up.");
+    }
+    else if (input.equalsIgnoreCase("elbow down")) {
+      elbowServo.write(135);  // Move elbow servo down (adjust angle as needed)
+      Serial.println("Elbow servo moved down.");
+    }
+    else if (input.equalsIgnoreCase("rotate wrist clockwise")) {
+      wristRotateServo.write(45);  // Rotate wrist clockwise (adjust angle as needed)
+      Serial.println("Wrist rotate moved clockwise.");
+    }
+    else if (input.equalsIgnoreCase("rotate wrist counterclockwise")) {
+      wristRotateServo.write(135);  // Rotate wrist counterclockwise (adjust angle as needed)
+      Serial.println("Wrist rotate moved counterclockwise.");
+    }
+    else if (input.equalsIgnoreCase("wrist up")) {
+      wristUpDownServo.write(45);  // Move wrist up
+      Serial.println("Wrist moved up.");
+    }
+    else if (input.equalsIgnoreCase("wrist down")) {
+      wristUpDownServo.write(135);  // Move wrist down
+      Serial.println("Wrist moved down.");
+    }
+    else if (input.equalsIgnoreCase("open gripper")) {
+      gripperServo.write(180);  // Open the gripper
+      Serial.println("Gripper opened.");
+    }
+    else if (input.equalsIgnoreCase("close gripper")) {
+      gripperServo.write(0);  // Close the gripper
+      Serial.println("Gripper closed.");
+    }
+    else {
+      Serial.println("Invalid command received. Ensure the format is correct.");
+    }
+  }
+}
